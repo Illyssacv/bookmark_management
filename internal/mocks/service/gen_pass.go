@@ -9,6 +9,14 @@ type GenPass struct {
 	mock.Mock
 }
 
+type GenPass_Expecter struct {
+	mock *mock.Mock
+}
+
+func (_m *GenPass) EXPECT() *GenPass_Expecter {
+	return &GenPass_Expecter{mock: &_m.Mock}
+}
+
 // GeneratePassword provides a mock function with given fields: length
 func (_m *GenPass) GeneratePassword(length int) (string, error) {
 	ret := _m.Called(length)
@@ -35,6 +43,34 @@ func (_m *GenPass) GeneratePassword(length int) (string, error) {
 	}
 
 	return r0, r1
+}
+
+// GenPass_GeneratePassword_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GeneratePassword'
+type GenPass_GeneratePassword_Call struct {
+	*mock.Call
+}
+
+// GeneratePassword is a helper method to define mock.On call
+//   - length int
+func (_e *GenPass_Expecter) GeneratePassword(length interface{}) *GenPass_GeneratePassword_Call {
+	return &GenPass_GeneratePassword_Call{Call: _e.mock.On("GeneratePassword", length)}
+}
+
+func (_c *GenPass_GeneratePassword_Call) Run(run func(length int)) *GenPass_GeneratePassword_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run(args[0].(int))
+	})
+	return _c
+}
+
+func (_c *GenPass_GeneratePassword_Call) Return(_a0 string, _a1 error) *GenPass_GeneratePassword_Call {
+	_c.Call.Return(_a0, _a1)
+	return _c
+}
+
+func (_c *GenPass_GeneratePassword_Call) RunAndReturn(run func(int) (string, error)) *GenPass_GeneratePassword_Call {
+	_c.Call.Return(run)
+	return _c
 }
 
 // NewGenPass creates a new instance of GenPass. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.

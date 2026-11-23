@@ -33,6 +33,8 @@ run:
 
 clean:
 	go clean
+mock:
+	mockery
 ifeq ($(OS),Windows_NT)
 	if exist $(BIN_DIR) rmdir /s /q $(BIN_DIR)
 else
