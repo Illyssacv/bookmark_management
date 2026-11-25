@@ -1,1 +1,86 @@
 # bookmark-management
+
+API quản lý bookmark viết bằng Go + Gin.
+
+## Yêu cầu
+
+- Go **1.27.4** trở lên (xem `go.mod`)
+- `make` (trên Windows chạy qua Git Bash / `sh` của Git)
+- [swag](https://github.com/swaggo/swag) để sinh Swagger docs: `go install github.com/swaggo/swag/cmd/swag@latest`
+- [mockery](https://github.com/vektra/mockery) để sinh mock: cấu hình trong `.mockery.yaml`
+
+## Chạy nhanh
+
+```sh
+make install   # go mod tidy
+make run       # chạy server ở :8080
+```
+
+Hoặc sinh lại Swagger docs rồi chạy:
+
+```sh
+make dev-run
+```
+
+## Cấu hình
+
+Đọc từ biến môi trường:
+
+| Biến           | Mặc định                | Ý nghĩa                                       |
+|----------------|-------------------------|-----------------------------------------------|
+| `APP_PORT`     | `8080`                  | Cổng HTTP                                     |
+| `SERVICE_NAME` | `bookmark-management`   | Tên service trả về ở health check             |
+| `INSTANCE_ID`  | UUID ngẫu nhiên mỗi lần chạy | ID instance trả về ở health check        |
+
+## Endpoints
+
+| Method | Path              | Mô tả                                   |
+|--------|-------------------|-----------------------------------------|
+| GET    | `/health-check`   | Trạng thái service                      |
+| GET    | `/genpass`        | Sinh mật khẩu ngẫu nhiên 12 ký tự       |
+| GET    | `/swagger/index.html` | Swagger UI                          |
+
+Ví dụ:
+
+```sh
+curl localhost:8080/health-check
+# {"instance-id":"...","message":"OK","service-name":"bookmark-management"}
+
+curl localhost:8080/genpass
+# {"password":"..."}
+```
+
+## Make targets
+
+| Lệnh            | Việc làm                                                         |
+|-----------------|------------------------------------------------------------------|
+| `make install`  | `go mod tidy`                                                    |
+| `make fmt`      | `go fmt ./...`                                                   |
+| `make vet`      | `go vet ./...`                                                   |
+| `make test`     | Chạy test + coverage, xuất `coverage.out` và `coverage.html`     |
+| `make test-cover` | Chạy test, in coverage từng package                           |
+| `make build`    | Build binary vào `bin/`                                          |
+| `make run`      | `go run ./cmd/api`                                               |
+| `make swagger`  | Sinh lại `docs/` từ annotation                                   |
+| `make mock`     | Sinh lại mock vào `internal/mocks/`                              |
+| `make clean`    | Xoá `bin/`                                                       |
+
+### Coverage
+
+`make test` dùng `-coverpkg=./...` để tính coverage chéo package (integration test tính cho cả `internal/api`), rồi lọc bỏ code sinh tự động theo regex `COVERAGE_EXCLUDE` trong `Makefile` (`internal/mocks`, `docs`, `cmd`). Số % in ra khi chạy `go test` là **trước** khi lọc; xem số thật bằng:
+
+```sh
+go tool cover -func=coverage.out
+```
+
+## Cấu trúc thư mục
+
+```
+cmd/api/                  entrypoint (main.go, annotation Swagger chung)
+docs/                     Swagger docs sinh bởi swag — không sửa tay
+internal/api/             config, Gin engine, đăng ký route
+internal/handler/         HTTP handlers
+internal/service/         business logic
+internal/mocks/           mock sinh bởi mockery — không sửa tay
+internal/integration_test/ test gọi endpoint qua engine thật
+```
