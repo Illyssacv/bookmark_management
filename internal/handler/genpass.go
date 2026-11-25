@@ -29,6 +29,13 @@ func NewGenPass(genPassSvc service.GenPass) GenPass {
 
 // GeneratePassword generates a random password of default length and writes it as JSON.
 // It responds with HTTP 200 and {"password": "..."} on success, or HTTP 500 on error.
+// @Summary Generate a random password
+// @Description Generates a random password of default length and writes it as JSON.
+// @Tags password
+// @Produce application/json
+// @Success 200 {object} map[string]string "message"
+// @Failure 500 {object} object "Internal Server Error!"
+// @Router /genpass [get]
 func (h *genPassHandler) GeneratePassword(ctx *gin.Context) {
 	pass, err := h.genPassService.GeneratePassword(defaultPasswordLength)
 	if err != nil {

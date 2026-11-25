@@ -2,8 +2,8 @@ with-expecter: true
 issue-845-fix: True
 resolve-type-alias: False
 
-dir: "internal/mocks/{{.PackageName}}"
-outpkg: "{{.PackageName}}"
+dir: "internal/mocks/mock{{.PackageName}}"
+outpkg: "mock{{.PackageName}}"
 mockname: "{{.InterfaceName}}"
 filename: "{{.InterfaceName | snakecase}}.go"
 

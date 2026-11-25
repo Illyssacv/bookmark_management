@@ -1,0 +1,12 @@
+# Build output (make build -> bin/)
+bin/
+*.exe
+
+# Test / coverage
+*.test
+*.out
+coverage.*
+
+# Env
+.env
+.env.*

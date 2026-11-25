@@ -2,12 +2,15 @@
 package api
 
 import (
+	_ "awesomeProject1/docs" // registers swagger spec
 	"awesomeProject1/internal/handler"
 	"awesomeProject1/internal/service"
 	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 // Engine defines the HTTP server interface for starting the API.
@@ -28,7 +31,11 @@ func NewEngine(cfg *Config) Engine {
 		app: gin.Default(),
 		cfg: cfg,
 	}
-	e.InitRoute()
+	err := e.InitRoute()
+	if err != nil {
+		panic(err)
+		return nil
+	}
 	return e
 }
 func (e *engine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -58,5 +65,6 @@ func (e *engine) InitRoute() error {
 
 	e.app.GET("/genpass", genPassHnd.GeneratePassword)
 	e.app.GET("/health-check", healCheckHnd.HealthCheck)
+	e.app.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	return nil
 }

@@ -1,0 +1,27 @@
+info:
+  contact: {}
+  description: API for managing bookmarks
+  title: Bookmark Management API
+  version: "1.0"
+paths:
+  /genpass:
+    get:
+      description: Generates a random password of default length and writes it as
+        JSON.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: message
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error!
+          schema:
+            type: object
+      summary: Generate a random password
+      tags:
+      - password
+swagger: "2.0"

@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"awesomeProject1/internal/mocks"
+	"awesomeProject1/internal/mocks/mockservice"
 	"context"
 	"errors"
 	"net/http"
@@ -19,7 +19,7 @@ func TestGenPassHandler_GeneratePassword(t *testing.T) {
 	testCases := []struct {
 		name             string
 		setupRequest     func(ctx *gin.Context)
-		setupMockService func(ctx context.Context) *mocks.GenPass
+		setupMockService func(ctx context.Context) *mockservice.GenPass
 		expectedStatus   int
 		expectedResponse string
 	}{{
@@ -27,8 +27,8 @@ func TestGenPassHandler_GeneratePassword(t *testing.T) {
 		setupRequest: func(ctx *gin.Context) {
 			ctx.Request = httptest.NewRequest(http.MethodGet, "/genpass", nil)
 		},
-		setupMockService: func(ctx context.Context) *mocks.GenPass {
-			serviceMocks := mocks.NewGenPass(t)
+		setupMockService: func(ctx context.Context) *mockservice.GenPass {
+			serviceMocks := mockservice.NewGenPass(t)
 			serviceMocks.On("GeneratePassword", defaultPasswordLength).Return("123456789012", nil)
 			return serviceMocks
 		},
@@ -40,8 +40,8 @@ func TestGenPassHandler_GeneratePassword(t *testing.T) {
 			setupRequest: func(ctx *gin.Context) {
 				ctx.Request = httptest.NewRequest(http.MethodGet, "/genpass", nil)
 			},
-			setupMockService: func(ctx context.Context) *mocks.GenPass {
-				serviceMocks := mocks.NewGenPass(t)
+			setupMockService: func(ctx context.Context) *mockservice.GenPass {
+				serviceMocks := mockservice.NewGenPass(t)
 				serviceMocks.On("GeneratePassword", defaultPasswordLength).Return("", testError)
 				return serviceMocks
 			},
