@@ -2,15 +2,18 @@
 package api
 
 import (
-	_ "awesomeProject1/docs" // registers swagger spec
 	"awesomeProject1/internal/handler"
+	"awesomeProject1/internal/repository"
 	"awesomeProject1/internal/service"
+	"awesomeProject1/pkg/redis"
 	"fmt"
 	"net/http"
+	_ "awesomeProject1/docs" // registers swagger spec
 
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
+	goredis "github.com/redis/go-redis/v9" // alias: clashes with pkg/redis
 )
 
 // Engine defines the HTTP server interface for starting the API.
@@ -21,20 +24,25 @@ type Engine interface {
 }
 
 type engine struct {
-	app *gin.Engine
-	cfg *Config
+	app         *gin.Engine
+	cfg         *Config
+	redisClient *goredis.Client
 }
 
 // NewEngine initializes a Gin engine, registers all HTTP routes, and returns an Engine.
 func NewEngine(cfg *Config) Engine {
-	e := &engine{
-		app: gin.Default(),
-		cfg: cfg,
-	}
-	err := e.InitRoute()
+	// No Ping here: go-redis connects lazily, so tests without Redis still build the engine.
+	redisClient, err := redis.NewClient(envPrefix)
 	if err != nil {
 		panic(err)
-		return nil
+	}
+	e := &engine{
+		app:         gin.Default(),
+		cfg:         cfg,
+		redisClient: redisClient,
+	}
+	if err := e.InitRoute(); err != nil {
+		panic(err)
 	}
 	return e
 }
@@ -63,8 +71,14 @@ func (e *engine) InitRoute() error {
 	healCheckSvc := service.NewHealthCheckService(healthCheckStatus)
 	healCheckHnd := handler.NewHeathCheckHandler(healCheckSvc)
 
+	urlStorage := repository.NewURLStorage(e.redisClient)
+	shortenSvc := service.NewShortenURLService(urlStorage, genPassSvc)
+	shortenHnd := handler.NewShortenURLHandler(shortenSvc)
+
 	e.app.GET("/genpass", genPassHnd.GeneratePassword)
 	e.app.GET("/health-check", healCheckHnd.HealthCheck)
+	e.app.POST("/v1/links/shorten", shortenHnd.ShortenURL)
+	e.app.GET("/v1/links/redirect/:code", shortenHnd.Redirect)
 	e.app.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	return nil
 }

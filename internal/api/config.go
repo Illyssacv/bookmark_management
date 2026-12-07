@@ -5,6 +5,8 @@ import (
 	"github.com/kelseyhightower/envconfig"
 )
 
+const envPrefix = "api"
+
 type Config struct {
 	AppPort     string `default:"8080" envconfig:"APP_PORT"`
 	ServiceName string `default:"bookmark-management" envconfig:"SERVICE_NAME"`
