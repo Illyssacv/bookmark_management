@@ -1,0 +1,81 @@
+package handler
+
+import (
+	"awesomeProject1/internal/service"
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+)
+
+type ShortenURLHandler interface {
+	ShortenURL(ctx *gin.Context)
+	Redirect(ctx *gin.Context)
+}
+type shortenURLHandler struct {
+	service service.ShortenURLService
+}
+type shortenURLRequest struct {
+	URL string `json:"url" binding:"required,url" example:"https://www.google.com"`
+	TTL int    `json:"ttl" binding:"min=1" example:"604800"`
+}
+type shortenURLResponse struct {
+	ShortURL string `json:"short_url" example:"abc123"`
+}
+type errorResponse struct {
+	Error string `json:"error" example:"FAILED"`
+}
+
+func NewShortenURLHandler(svc service.ShortenURLService) ShortenURLHandler {
+	return &shortenURLHandler{service: svc}
+}
+
+// ShortenURL godoc
+// @Summary Shorten a URL
+// @Description Shorten a URL
+// @Tags ShortenURL
+// @Accept application/json
+// @Produce application/json
+// @Param request body shortenURLRequest true "Shorten URL request"
+// @Success 200 {object} shortenURLResponse
+// @Failure 400 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Router /v1/links/shorten [post]
+func (h *shortenURLHandler) ShortenURL(ctx *gin.Context) {
+	req := shortenURLRequest{TTL: 604800}
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		ctx.JSON(http.StatusBadRequest, errorResponse{Error: err.Error()})
+		return
+	}
+	code, err := h.service.CreateShortenLink(ctx.Request.Context(), req.URL, time.Duration(req.TTL)*time.Second)
+	if err != nil {
+		ctx.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{Error: "Internal Server Error"})
+		return
+	}
+	ctx.JSON(http.StatusOK, shortenURLResponse{ShortURL: code})
+}
+
+// Redirect godoc
+// @Summary Redirect to original URL
+// @Description Redirect to original URL
+// @Tags ShortenURL
+// @Accept application/json
+// @Produce application/json
+// @Param code path string true "Short code"
+// @Success 302 {string} string "Redirect to original URL"
+// @Failure 400 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Router /v1/links/redirect/{code} [get]
+func (h *shortenURLHandler) Redirect(ctx *gin.Context) {
+	code := ctx.Param("code")
+	if code == "" {
+		ctx.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{Error: "Code is required"})
+		return
+	}
+	url, err := h.service.GetURLFromCode(ctx.Request.Context(), code)
+	if err != nil {
+		ctx.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{Error: "Internal Server Error"})
+		return
+	}
+	ctx.Redirect(http.StatusMovedPermanently, url)
+}
