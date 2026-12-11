@@ -2,6 +2,8 @@ package handler
 
 import (
 	"awesomeProject1/internal/mocks/mockservice"
+	"awesomeProject1/internal/service"
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -88,6 +90,82 @@ func TestShortenURL(t *testing.T) {
 			assert.Equal(t, tc.expectedCode, rc.Code)
 			if tc.expectedBody != "" {
 				assert.JSONEq(t, tc.expectedBody, rc.Body.String())
+			}
+		})
+	}
+}
+func TestShortenURLHandler_Redirect(t *testing.T) {
+	t.Parallel()
+	testCase := []struct {
+		name             string
+		setupMockService func(ctx context.Context, t *testing.T) *mockservice.ShortenURLService
+		setupTestRequest func(ctx *gin.Context)
+
+		expectedCode int
+		expectedURL  string
+	}{{
+		name: "success",
+		setupMockService: func(ctx context.Context, t *testing.T) *mockservice.ShortenURLService {
+
+			mockSvc := mockservice.NewShortenURLService(t)
+			mockSvc.On("GetURLFromCode", ctx, "abc1234").Return("https://google.com", nil)
+			return mockSvc
+		},
+		setupTestRequest: func(ctx *gin.Context) {
+			ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/links/redirect/abc1234", nil)
+			ctx.Params = gin.Params{{Key: "code", Value: "abc1234"}}
+		},
+		expectedCode: http.StatusMovedPermanently,
+		expectedURL:  "https://google.com",
+	}, {
+		name: "code not found",
+		setupMockService: func(ctx context.Context, t *testing.T) *mockservice.ShortenURLService {
+			mockSvc := mockservice.NewShortenURLService(t)
+			mockSvc.On("GetURLFromCode", ctx, "abc1234").Return("", service.ErrCodeNotFound)
+			return mockSvc
+		},
+		setupTestRequest: func(ctx *gin.Context) {
+			ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/links/redirect/abc1234", nil)
+			ctx.Params = gin.Params{{Key: "code", Value: "abc1234"}}
+		},
+		expectedCode: http.StatusNotFound,
+	}, {
+		name: "service error",
+		setupMockService: func(ctx context.Context, t *testing.T) *mockservice.ShortenURLService {
+			mockSvc := mockservice.NewShortenURLService(t)
+			mockSvc.On("GetURLFromCode", ctx, "abc1234").Return("", assert.AnError)
+			return mockSvc
+		},
+		setupTestRequest: func(ctx *gin.Context) {
+			ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/links/redirect/abc1234", nil)
+			ctx.Params = gin.Params{{Key: "code", Value: "abc1234"}}
+		},
+		expectedCode: http.StatusInternalServerError,
+	}, {
+		name: "empty code",
+		setupMockService: func(ctx context.Context, t *testing.T) *mockservice.ShortenURLService {
+			return mockservice.NewShortenURLService(t)
+		},
+		setupTestRequest: func(ctx *gin.Context) {
+			ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/links/redirect/", nil)
+		},
+		expectedCode: http.StatusBadRequest,
+	},
+	}
+	for _, tc := range testCase {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			//
+			rc := httptest.NewRecorder()
+			ctx, _ := gin.CreateTestContext(rc)
+			tc.setupTestRequest(ctx)
+
+			svc := tc.setupMockService(ctx.Request.Context(), t)
+			NewShortenURLHandler(svc).Redirect(ctx)
+
+			assert.Equal(t, tc.expectedCode, rc.Code)
+			if tc.expectedURL != "" {
+				assert.Equal(t, tc.expectedURL, rc.Header().Get("Location"))
 			}
 		})
 	}

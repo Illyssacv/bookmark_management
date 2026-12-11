@@ -2,6 +2,7 @@ package handler
 
 import (
 	"awesomeProject1/internal/service"
+	"errors"
 	"net/http"
 	"time"
 
@@ -64,6 +65,7 @@ func (h *shortenURLHandler) ShortenURL(ctx *gin.Context) {
 // @Param code path string true "Short code"
 // @Success 302 {string} string "Redirect to original URL"
 // @Failure 400 {object} errorResponse
+// @Failure 404 {object} errorResponse
 // @Failure 500 {object} errorResponse
 // @Router /v1/links/redirect/{code} [get]
 func (h *shortenURLHandler) Redirect(ctx *gin.Context) {
@@ -73,6 +75,10 @@ func (h *shortenURLHandler) Redirect(ctx *gin.Context) {
 		return
 	}
 	url, err := h.service.GetURLFromCode(ctx.Request.Context(), code)
+	if errors.Is(err, service.ErrCodeNotFound) {
+		ctx.AbortWithStatusJSON(http.StatusNotFound, errorResponse{Error: "Code not found"})
+		return
+	}
 	if err != nil {
 		ctx.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{Error: "Internal Server Error"})
 		return

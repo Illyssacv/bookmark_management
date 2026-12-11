@@ -12,7 +12,11 @@ const (
 	maxCodeRetry      = 5
 )
 
-var ErrCodeExhausted = errors.New("could not generate a unique code")
+var (
+	ErrCodeExhausted = errors.New("could not generate a unique code")
+	// ErrCodeNotFound re-exports the repository error so handlers depend only on service.
+	ErrCodeNotFound = repository.ErrURLNotFound
+)
 
 type ShortenURLService interface {
 	CreateShortenLink(ctx context.Context, url string, ttl time.Duration) (string, error)

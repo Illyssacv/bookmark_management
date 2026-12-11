@@ -82,7 +82,7 @@ func TestURLStorage_GetURL(t *testing.T) {
 		{
 			name:        "not found",
 			setup:       func(mr *miniredis.Miniredis) {},
-			expectedErr: redis.Nil,
+			expectedErr: ErrURLNotFound,
 		},
 	}
 	for _, tc := range testCases {
@@ -109,5 +109,5 @@ func TestURLStorage_Expire(t *testing.T) {
 	mr.FastForward(time.Minute)
 
 	_, err = repo.GetURL(ctx, "abc1234")
-	assert.ErrorIs(t, err, redis.Nil)
+	assert.ErrorIs(t, err, ErrURLNotFound)
 }
