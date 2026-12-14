@@ -5,15 +5,21 @@ import (
 	"awesomeProject1/internal/service"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 )
 
+// SetMode writes a gin global: set it once here, not inside parallel tests (data race).
+func TestMain(m *testing.M) {
+	gin.SetMode(gin.TestMode)
+	os.Exit(m.Run())
+}
+
 func TestHealthCheckHandler_HealthCheck(t *testing.T) {
 	t.Parallel()
-	gin.SetMode(gin.TestMode)
 	svc := mockservice.NewHealthCheckService(t)
 	svc.EXPECT().Check().Return(service.HealthStatus{
 		InstanceID:  "TEST_INSTANCE_ID",

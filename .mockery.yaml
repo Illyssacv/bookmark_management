@@ -19,3 +19,6 @@ packages:
   awesomeProject1/internal/api:
     config:
       all: true
+  awesomeProject1/internal/repository:
+    config:
+      all: true

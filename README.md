@@ -22,6 +22,21 @@ Hoặc sinh lại Swagger docs rồi chạy:
 make dev-run
 ```
 
+## Chạy bằng Docker Compose
+
+Chạy API cùng Redis, không cần cài Go:
+
+```sh
+docker compose up --build -d   # build image, chạy api (:8080) + redis (:6379)
+docker compose logs -f api     # xem log
+docker compose down            # dừng; thêm -v để xoá luôn dữ liệu Redis
+```
+
+- Redis có healthcheck, `api` chỉ khởi động khi Redis sẵn sàng.
+- Dữ liệu Redis lưu ở volume `redis-data`.
+- Biến môi trường đặt trong `docker-compose.yml` (`API_APP_PORT`, `API_LOG_LEVEL`, `API_REDIS_ADDRESS`).
+- Image build từ `docs/` có sẵn, không chạy `swag init`: sửa annotation thì chạy `make swagger` trước khi build.
+
 ## Cấu hình
 
 Đọc từ biến môi trường:
