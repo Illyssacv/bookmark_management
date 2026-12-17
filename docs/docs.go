@@ -159,6 +159,7 @@ const docTemplate = `{
             "properties": {
                 "ttl": {
                     "type": "integer",
+                    "maximum": 31536000,
                     "minimum": 1,
                     "example": 604800
                 },

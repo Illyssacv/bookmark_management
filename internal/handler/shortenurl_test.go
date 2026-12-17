@@ -61,8 +61,26 @@ func TestShortenURL(t *testing.T) {
 			expectedCode:     http.StatusBadRequest,
 		},
 		{
+			name:             "javascript url",
+			body:             `{"url":"javascript:alert(1)"}`,
+			setupMockService: func(svc *mockservice.ShortenURLService) {},
+			expectedCode:     http.StatusBadRequest,
+		},
+		{
+			name:             "ftp url",
+			body:             `{"url":"ftp://example.com/file"}`,
+			setupMockService: func(svc *mockservice.ShortenURLService) {},
+			expectedCode:     http.StatusBadRequest,
+		},
+		{
 			name:             "ttl zero",
 			body:             `{"url":"https://google.com","ttl":0}`,
+			setupMockService: func(svc *mockservice.ShortenURLService) {},
+			expectedCode:     http.StatusBadRequest,
+		},
+		{
+			name:             "ttl over one year",
+			body:             `{"url":"https://google.com","ttl":31536001}`,
 			setupMockService: func(svc *mockservice.ShortenURLService) {},
 			expectedCode:     http.StatusBadRequest,
 		},
@@ -115,7 +133,7 @@ func TestShortenURLHandler_Redirect(t *testing.T) {
 			ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/links/redirect/abc1234", nil)
 			ctx.Params = gin.Params{{Key: "code", Value: "abc1234"}}
 		},
-		expectedCode: http.StatusMovedPermanently,
+		expectedCode: http.StatusFound,
 		expectedURL:  "https://google.com",
 	}, {
 		name: "code not found",
@@ -148,6 +166,26 @@ func TestShortenURLHandler_Redirect(t *testing.T) {
 		},
 		setupTestRequest: func(ctx *gin.Context) {
 			ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/links/redirect/", nil)
+		},
+		expectedCode: http.StatusBadRequest,
+	}, {
+		name: "code too short",
+		setupMockService: func(ctx context.Context, t *testing.T) *mockservice.ShortenURLService {
+			return mockservice.NewShortenURLService(t)
+		},
+		setupTestRequest: func(ctx *gin.Context) {
+			ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/links/redirect/abc", nil)
+			ctx.Params = gin.Params{{Key: "code", Value: "abc"}}
+		},
+		expectedCode: http.StatusBadRequest,
+	}, {
+		name: "code with special character",
+		setupMockService: func(ctx context.Context, t *testing.T) *mockservice.ShortenURLService {
+			return mockservice.NewShortenURLService(t)
+		},
+		setupTestRequest: func(ctx *gin.Context) {
+			ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/links/redirect/abc-123", nil)
+			ctx.Params = gin.Params{{Key: "code", Value: "abc-123"}}
 		},
 		expectedCode: http.StatusBadRequest,
 	},
