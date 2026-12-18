@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/rs/zerolog/log"
 )
 
 const defaultPasswordLength = 12
@@ -39,6 +40,7 @@ func NewGenPass(genPassSvc service.GenPass) GenPass {
 func (h *genPassHandler) GeneratePassword(ctx *gin.Context) {
 	pass, err := h.genPassService.GeneratePassword(defaultPasswordLength)
 	if err != nil {
+		log.Error().Err(err).Msg("GeneratePassword failed")
 		ctx.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal Server Error!"})
 		return
 	}

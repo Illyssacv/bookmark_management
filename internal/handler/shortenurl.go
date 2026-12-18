@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/rs/zerolog/log"
 )
 
 type ShortenURLHandler interface {
@@ -53,6 +54,7 @@ func (h *shortenURLHandler) ShortenURL(ctx *gin.Context) {
 	}
 	code, err := h.service.CreateShortenLink(ctx.Request.Context(), req.URL, time.Duration(req.TTL)*time.Second)
 	if err != nil {
+		log.Error().Err(err).Msg("CreateShortenLink failed")
 		ctx.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{Error: "Internal Server Error"})
 		return
 	}
@@ -77,12 +79,14 @@ func (h *shortenURLHandler) Redirect(ctx *gin.Context) {
 		ctx.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{Error: "Code must be 7 letters or digits"})
 		return
 	}
+	log.Debug().Msgf("Redirecting to %s", req.Code)
 	url, err := h.service.GetURLFromCode(ctx.Request.Context(), req.Code)
 	if errors.Is(err, service.ErrCodeNotFound) {
 		ctx.AbortWithStatusJSON(http.StatusNotFound, errorResponse{Error: "Code not found"})
 		return
 	}
 	if err != nil {
+		log.Error().Err(err).Str("code", req.Code).Msg("GetURLFromCode failed")
 		ctx.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{Error: "Internal Server Error"})
 		return
 	}
