@@ -46,6 +46,7 @@ docker compose down            # dừng; thêm -v để xoá luôn dữ liệu R
 | `APP_PORT`     | `8080`                  | Cổng HTTP                                     |
 | `SERVICE_NAME` | `bookmark-management`   | Tên service trả về ở health check             |
 | `INSTANCE_ID`  | UUID ngẫu nhiên mỗi lần chạy | ID instance trả về ở health check        |
+| `LOG_LEVEL`    | `info`                  | Mức log: `trace`, `debug`, `info`, `warn`, `error`, ...; giá trị sai thì dùng `info` |
 
 ## Endpoints
 
