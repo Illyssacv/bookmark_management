@@ -9,6 +9,7 @@ definitions:
     properties:
       ttl:
         example: 604800
+        maximum: 31536000
         minimum: 1
         type: integer
       url:

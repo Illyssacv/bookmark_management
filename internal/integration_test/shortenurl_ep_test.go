@@ -73,7 +73,7 @@ func TestShortenThenRedirect(t *testing.T) {
 
 	rc = callRedirect(router, resp.ShortURL)
 
-	assert.Equal(t, http.StatusMovedPermanently, rc.Code)
+	assert.Equal(t, http.StatusFound, rc.Code)
 	assert.Equal(t, "https://google.com", rc.Header().Get("Location"))
 }
 
@@ -89,7 +89,7 @@ func TestRedirectEndpoint(t *testing.T) {
 			setup: func(mr *miniredis.Miniredis) {
 				require.NoError(t, mr.Set("shorten:abc1234", "https://google.com"))
 			},
-			expectedStatus:   http.StatusMovedPermanently,
+			expectedStatus:   http.StatusFound,
 			expectedLocation: "https://google.com",
 		},
 		{

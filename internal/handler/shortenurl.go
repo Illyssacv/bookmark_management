@@ -17,8 +17,11 @@ type shortenURLHandler struct {
 	service service.ShortenURLService
 }
 type shortenURLRequest struct {
-	URL string `json:"url" binding:"required,url" example:"https://www.google.com"`
-	TTL int    `json:"ttl" binding:"min=1" example:"604800"`
+	URL string `json:"url" binding:"required,http_url" example:"https://www.google.com"`
+	TTL int    `json:"ttl" binding:"min=1,max=31536000" example:"604800"`
+}
+type redirectRequest struct {
+	Code string `uri:"code" binding:"required,alphanum,len=7"`
 }
 type shortenURLResponse struct {
 	ShortURL string `json:"short_url" example:"abc123"`
@@ -69,12 +72,12 @@ func (h *shortenURLHandler) ShortenURL(ctx *gin.Context) {
 // @Failure 500 {object} errorResponse
 // @Router /v1/links/redirect/{code} [get]
 func (h *shortenURLHandler) Redirect(ctx *gin.Context) {
-	code := ctx.Param("code")
-	if code == "" {
-		ctx.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{Error: "Code is required"})
+	var req redirectRequest
+	if err := ctx.ShouldBindUri(&req); err != nil {
+		ctx.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{Error: "Code must be 7 letters or digits"})
 		return
 	}
-	url, err := h.service.GetURLFromCode(ctx.Request.Context(), code)
+	url, err := h.service.GetURLFromCode(ctx.Request.Context(), req.Code)
 	if errors.Is(err, service.ErrCodeNotFound) {
 		ctx.AbortWithStatusJSON(http.StatusNotFound, errorResponse{Error: "Code not found"})
 		return
@@ -83,5 +86,5 @@ func (h *shortenURLHandler) Redirect(ctx *gin.Context) {
 		ctx.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{Error: "Internal Server Error"})
 		return
 	}
-	ctx.Redirect(http.StatusMovedPermanently, url)
+	ctx.Redirect(http.StatusFound, url)
 }
