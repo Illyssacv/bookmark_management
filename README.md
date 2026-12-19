@@ -66,6 +66,19 @@ curl localhost:8080/genpass
 # {"password":"..."}
 ```
 
+## Giao diện web (`web/`)
+
+React + TypeScript (Vite), gồm form rút gọn link (chọn thời gian hết hạn, copy link) và form mở link rút gọn từ code.
+
+```sh
+# chạy API + Redis trước (make run hoặc docker compose up -d), rồi:
+cd web
+npm install
+npm run dev      # http://localhost:5173
+```
+
+Khi dev, Vite proxy `/v1/*` sang `http://localhost:8080` nên không cần CORS. Nếu deploy frontend ở domain khác API, build với `VITE_API_URL=https://api.example.com npm run build` và bật CORS cho domain đó ở backend.
+
 ## Make targets
 
 | Lệnh            | Việc làm                                                         |
@@ -99,4 +112,5 @@ internal/handler/         HTTP handlers
 internal/service/         business logic
 internal/mocks/           mock sinh bởi mockery — không sửa tay
 internal/integration_test/ test gọi endpoint qua engine thật
+web/                      giao diện React + TypeScript (Vite)
 ```
