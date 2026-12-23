@@ -47,6 +47,13 @@ docker compose down            # dừng; thêm -v để xoá luôn dữ liệu R
 | `SERVICE_NAME` | `bookmark-management`   | Tên service trả về ở health check             |
 | `INSTANCE_ID`  | UUID ngẫu nhiên mỗi lần chạy | ID instance trả về ở health check        |
 | `LOG_LEVEL`    | `info`                  | Mức log: `trace`, `debug`, `info`, `warn`, `error`, ...; giá trị sai thì dùng `info` |
+| `RATE_LIMIT_CAPACITY` | `20`             | Số request tối đa gửi dồn một lúc (sức chứa bucket) của mỗi IP |
+| `RATE_LIMIT_PER_SECOND` | `5`            | Số token nạp lại mỗi giây, nhận số lẻ (vd. `0.5`) |
+| `TRUSTED_PROXIES` | (trống)              | IP/CIDR của reverse proxy, cách nhau bởi dấu phẩy. Chạy sau Nginx/load balancer thì **phải** đặt, nếu không mọi client bị tính chung một IP |
+
+### Rate limit
+
+`/v1/links/*` giới hạn theo IP bằng token bucket lưu trong Redis (nhiều instance dùng chung). Hết token trả `429` kèm header `Retry-After` (giây). Redis lỗi thì bỏ qua giới hạn.
 
 ## Endpoints
 
@@ -93,6 +100,11 @@ Khi dev, Vite proxy `/v1/*` sang `http://localhost:8080` nên không cần CORS.
 | `make swagger`  | Sinh lại `docs/` từ annotation                                   |
 | `make mock`     | Sinh lại mock vào `internal/mocks/`                              |
 | `make clean`    | Xoá `bin/`                                                       |
+| `make dev-run`  | `make swagger` rồi `make run`                                    |
+| `make web-install` | `npm install` trong `web/`                                    |
+| `make web-dev`  | Chạy giao diện ở http://localhost:5173 (cần API đang chạy)       |
+| `make web-build` | Build giao diện ra `web/dist/`                                  |
+| `make web-lint` | ESLint cho `web/`                                                |
 
 ### Coverage
 

@@ -23,3 +23,15 @@ func TestLoadGenerateInstanceWhenENVNotEmpty(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "test-instance-id", cfg.InstanceId)
 }
+func TestLoadRejectsInvalidRateLimit(t *testing.T) {
+	for name, value := range map[string]string{
+		"RATE_LIMIT_CAPACITY":   "0",
+		"RATE_LIMIT_PER_SECOND": "0",
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv(name, value)
+			_, err := Load()
+			assert.Error(t, err)
+		})
+	}
+}

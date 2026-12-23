@@ -61,6 +61,11 @@ func (e *engine) Start() error {
 
 // InitRoute initializes services and handlers, then registers API endpoints on the Gin router.
 func (e *engine) InitRoute() error {
+	// Gin trusts every proxy by default, which lets clients spoof their IP and dodge the rate limit.
+	if err := e.app.SetTrustedProxies(e.cfg.TrustedProxies); err != nil {
+		return fmt.Errorf("set trusted proxies: %w", err)
+	}
+
 	healthCheckStatus := service.HealthStatus{
 		InstanceID:  e.cfg.InstanceId,
 		ServiceName: e.cfg.ServiceName,
@@ -77,8 +82,12 @@ func (e *engine) InitRoute() error {
 
 	e.app.GET("/genpass", genPassHnd.GeneratePassword)
 	e.app.GET("/health-check", healCheckHnd.HealthCheck)
-	e.app.POST("/v1/links/shorten", shortenHnd.ShortenURL)
-	e.app.GET("/v1/links/redirect/:code", shortenHnd.Redirect)
+
+	limiter := repository.NewRateLimiter(e.redisClient, e.cfg.RateLimitCapacity, e.cfg.RateLimitPerSecond)
+	links := e.app.Group("/v1/links", handler.RateLimit(limiter))
+	links.POST("/shorten", shortenHnd.ShortenURL)
+	links.GET("/redirect/:code", shortenHnd.Redirect)
+
 	e.app.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	return nil
 }
