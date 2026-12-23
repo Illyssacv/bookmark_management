@@ -10,7 +10,7 @@ else
 	BINARY := $(BIN_DIR)/$(APP_NAME)
 endif
 
-.PHONY: install fmt vet test test-cover build run clean swagger dev-run
+.PHONY: install fmt vet test test-cover build run clean mock swagger dev-run web-install web-dev web-build web-lint
 
 install:
 	go mod tidy
@@ -50,3 +50,14 @@ swagger:
 
 dev-run: swagger run
 
+web-install:
+	npm --prefix web install
+
+web-dev:
+	npm --prefix web run dev
+
+web-build:
+	npm --prefix web run build
+
+web-lint:
+	npm --prefix web run lint

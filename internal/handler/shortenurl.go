@@ -44,6 +44,7 @@ func NewShortenURLHandler(svc service.ShortenURLService) ShortenURLHandler {
 // @Param request body shortenURLRequest true "Shorten URL request"
 // @Success 200 {object} shortenURLResponse
 // @Failure 400 {object} errorResponse
+// @Failure 429 {object} errorResponse
 // @Failure 500 {object} errorResponse
 // @Router /v1/links/shorten [post]
 func (h *shortenURLHandler) ShortenURL(ctx *gin.Context) {
@@ -71,6 +72,7 @@ func (h *shortenURLHandler) ShortenURL(ctx *gin.Context) {
 // @Success 302 {string} string "Redirect to original URL"
 // @Failure 400 {object} errorResponse
 // @Failure 404 {object} errorResponse
+// @Failure 429 {object} errorResponse
 // @Failure 500 {object} errorResponse
 // @Router /v1/links/redirect/{code} [get]
 func (h *shortenURLHandler) Redirect(ctx *gin.Context) {
